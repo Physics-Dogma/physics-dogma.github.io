@@ -1,0 +1,7 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:02.960
+The reduced model retains 46 of 27,783 degrees of freedom.
+
+00:00:03.100 --> 00:00:07.350
+Whole-task speed: 0.026× real time for full FEM, 1.70× for the reduced model.

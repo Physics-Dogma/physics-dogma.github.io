@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:04.300
+The initial material estimates predict a different rebound.
+
+00:00:04.480 --> 00:00:08.780
+The FEM compares its trajectory with 19 heights from the recorded rebound.
+
+00:00:08.960 --> 00:00:10.940
+Gradients update modulus, density and damping.
+
+00:00:11.050 --> 00:00:12.690
+The AI check rates the fitted modulus, density and damping as reasonable.
+
+00:00:13.130 --> 00:00:17.820
+The simulation replays the drop with all three fitted parameters.

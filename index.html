@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101e2a">
+  <meta name="description" content="Physics Dogma couples robot dynamics to physical models of deformable solids, liquids and grains. Explore the simulations, measurements and paper.">
+  <title>Physics Dogma | Robot–material interaction</title>
+  <link rel="stylesheet" href="style.css?v=triptych">
+  <script src="page.js?v=triptych" defer></script>
+</head>
+<body>
+  <a class="skip" href="#method">Skip introduction</a>
+  <main id="main">
+    <section class="hero scene" aria-labelledby="title">
+      <div class="hero-content">
+        <h1 id="title">Physics Dogma<span>.</span></h1>
+        <p>Multiphysics simulation for robot–material interaction.</p>
+      </div>
+      <div class="hero-viewport">
+        <video class="hero-image" id="opening" muted playsinline preload="auto" poster="media/triptych-open.jpg" aria-label="A Fin Ray gripper grasps a cylinder, water flows into a pitcher, and an aluminum can buckles under compression.">
+          <source src="media/simulation-triptych.webm" type="video/webm">
+          <source src="media/simulation-triptych.mp4" type="video/mp4">
+        </video>
+        <img class="hero-image held-frame" src="media/triptych-held.jpg" alt="" aria-hidden="true">
+      </div>
+      <a class="down" href="#method" aria-label="Scroll to Part 1, Differentiable simulation">↓</a>
+    </section>
+
+    <section id="method" class="scene centered chapter" aria-labelledby="method-title">
+      <div class="content reveal">
+        <p class="part">Part 1 of 3</p>
+        <h2 id="method-title">Differentiable simulation</h2>
+        <video controls muted playsinline preload="none" poster="media/real-to-sim.jpg?v=tennis-only" aria-label="Part 1: Differentiable simulation">
+          <source src="media/real-to-sim.webm?v=tennis-only" type="video/webm">
+          <source src="media/real-to-sim.mp4?v=tennis-only" type="video/mp4">
+          <track kind="captions" label="English" srclang="en" src="media/real-to-sim-english.vtt?v=tennis-only">
+          <track kind="captions" label="한국어" srclang="ko" src="media/real-to-sim-korean.vtt?v=tennis-only">
+        </video>
+        <p class="copy">Differentiable simulation estimates a tennis ball’s material properties from a video of its bounce, and an AI agent checks whether those estimates are physically plausible.</p>
+      </div>
+    </section>
+
+    <section id="reduction" class="scene centered chapter" aria-labelledby="reduction-title">
+      <div class="content reveal">
+        <p class="part">Part 2 of 3</p>
+        <h2 id="reduction-title">Reduced-order modeling (ROM)</h2>
+        <video controls muted playsinline preload="none" poster="media/tennis-agent.jpg?v=tennis-aligned-60" aria-label="Part 2: Reduced-order modeling">
+          <source src="media/rom-agent.webm?v=tennis-aligned-60" type="video/webm">
+          <source src="media/rom-agent.mp4?v=tennis-aligned-60" type="video/mp4">
+          <track kind="captions" label="English" srclang="en" src="media/rom-agent-english.vtt?v=tennis-aligned-60">
+          <track kind="captions" label="한국어" srclang="ko" src="media/rom-agent-korean.vtt?v=tennis-aligned-60">
+        </video>
+        <p class="copy">An AI agent compares 60 reduced models of the same tennis ball and selects the fastest one that predicts its peak impact force within 5% of the full simulation.</p>
+      </div>
+    </section>
+
+    <section id="simulations" class="scene centered chapter" aria-labelledby="simulations-title">
+      <div class="content reveal">
+        <p class="part">Part 3 of 3</p>
+        <h2 id="simulations-title">Multiphysics applications</h2>
+        <video controls muted playsinline preload="none" poster="media/applications.jpg?v=physics-laws" aria-label="Part 3: Multiphysics applications">
+          <source src="media/applications.webm?v=78233e7533" type="video/webm">
+          <source src="media/applications.mp4?v=a22572fa7d" type="video/mp4">
+          <track kind="captions" label="English" srclang="en" src="media/applications-english.vtt?v=91ec171660">
+          <track kind="captions" label="한국어" srclang="ko" src="media/applications-korean.vtt?v=77a056bd0d">
+        </video>
+        <p class="copy">When a robot squeezes a can, the metal buckles and retains a dent after the fingers release it. In the Moon–Mars rally, a change in gravity alters the ball’s flight path and the time each paddle has to meet it.</p>
+      </div>
+    </section>
+
+    <section id="validation" class="centered evidence" aria-labelledby="validation-title">
+      <div class="content">
+        <h2 id="validation-title">Validation</h2>
+        <p class="copy">We compare the simulations with recordings of four experiments. For the tennis ball, we use the first rebound to estimate its properties and reserve the second rebound to test the prediction. The model predicts a higher second bounce than the camera records.</p>
+        <a class="chart" href="media/experimental.png?v=2f960983e1"><img loading="lazy" src="media/experimental.png?v=2f960983e1" width="3082" height="1325" alt="Four experimental comparisons of bounce, filling, entry and buckling"></a>
+      </div>
+    </section>
+
+    <section class="centered evidence" aria-labelledby="benchmarks-title">
+      <div class="content">
+        <h2 id="benchmarks-title">Theoretical benchmarks</h2>
+        <p class="copy">For cases with a known theoretical solution, we can check the simulation directly against that prediction. We compare how far a loaded beam bends, how fast a tank drains, how long a ball stays in flight, and how a train vibrates as it crosses rail joints.</p>
+        <a class="chart" href="media/theory.png?v=3b64479665"><img loading="lazy" src="media/theory.png?v=3b64479665" width="3082" height="1292" alt="Simulations compared with beam, drainage, flight and rail vibration theory"></a>
+      </div>
+    </section>
+
+    <section class="scene centered paper" aria-labelledby="paper-title"><div class="content reveal">
+      <h2 id="paper-title">Physics Dogma<span>.</span></h2>
+      <p class="copy">Jinu Jeong &nbsp;·&nbsp; Mingyo Seo</p>
+    </div></section>
+  </main>
+</body>
+</html>

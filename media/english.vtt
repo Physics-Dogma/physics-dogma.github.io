@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:01.960
+Physics Dogma: a Fin Ray grasp, water flow and shell buckling.
+
+00:00:03.100 --> 00:00:06.583
+The initial material estimates predict a different rebound.
+
+00:00:06.733 --> 00:00:10.317
+The FEM compares its trajectory with 19 heights from the recorded rebound.
+
+00:00:10.467 --> 00:00:12.117
+Gradients update modulus, density and damping.
+
+00:00:12.208 --> 00:00:13.575
+The AI check rates the fitted modulus, density and damping as reasonable.
+
+00:00:13.942 --> 00:00:17.850
+The simulation replays the drop with all three fitted parameters.
+
+00:00:18.000 --> 00:00:23.999
+With one mode, the peak force is 61% higher than full FEM.
+
+00:00:24.000 --> 00:00:29.416
+The agent adds one mode at a time, tracking peak force and solve time.
+
+00:00:29.417 --> 00:00:30.499
+At 60 modes, the sweep is complete.
+
+00:00:30.500 --> 00:00:32.499
+The agent selects 9 modes: the shortest solve within the 5% error limit.
+
+00:00:32.500 --> 00:00:33.397
+Multiphysics Simulations
+
+00:00:33.503 --> 00:00:35.210
+Color shows von Mises stress as the fingers close.
+
+00:00:35.795 --> 00:00:38.263
+The arrows show water moving beneath the incoming jet.
+
+00:00:38.392 --> 00:00:39.470
+The can buckles under pressure.
+
+00:00:39.509 --> 00:00:41.644
+Stress concentrates at the fold.
+
+00:00:41.735 --> 00:00:43.181
+The ball bounces into the cup.
+
+00:00:43.427 --> 00:00:44.664
+At 8× slow motion, the ball dips below the surface and rises again.
+
+00:00:44.685 --> 00:00:45.958
+The surface keeps rocking after the ball resurfaces.
+
+00:00:46.048 --> 00:00:47.968
+Gravity at the net changes from 0.165 g on the Moon to 0.378 g on Mars.
+
+00:00:48.089 --> 00:00:49.238
+A gust bends the wing.
+
+00:00:50.066 --> 00:00:51.929
+A tethered drone inspects a submerged structure.
+
+00:00:52.043 --> 00:00:53.431
+Grains pour out and settle.
+
+00:00:53.911 --> 00:00:55.536
+The robot lifts and folds the cloth.
+
+00:00:55.852 --> 00:00:57.317
+Hair strands bend and separate.
+
+00:00:57.625 --> 00:00:58.000
+Physics Dogma
+
+00:00:58.000 --> 00:00:59.790
+Investigate unknown physical world

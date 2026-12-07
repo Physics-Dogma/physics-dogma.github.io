@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.999
+With one mode, the peak force is 61% higher than full FEM.
+
+00:00:06.000 --> 00:00:11.416
+The agent adds one mode at a time, tracking peak force and solve time.
+
+00:00:11.417 --> 00:00:12.499
+At 60 modes, the sweep is complete.
+
+00:00:12.500 --> 00:00:14.499
+The agent selects 9 modes: the shortest solve within the 5% error limit.
