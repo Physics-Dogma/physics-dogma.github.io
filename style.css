@@ -31,6 +31,7 @@ a:focus-visible, button:focus-visible, video:focus-visible {
 h1 { font-size: clamp(5rem,9.8vw,10rem); line-height: .87; letter-spacing: -.075em; }
 h1 span, .paper h2 span { color: var(--accent); }
 .hero-content p { margin: 1.35rem 0 1.75rem; font-size: clamp(1.2rem,1.8vw,1.75rem); letter-spacing: -.035em; line-height: 1.2; }
+.hero-links { display: flex; flex-wrap: wrap; justify-content: inherit; gap: .75rem; }
 .film-button { display: inline-flex; align-items: center; gap: .75rem; border-radius: 99px; background: white; color: #122637; padding: .8rem 1.15rem; font-weight: 650; font-size: .92rem; text-decoration: none; }
 .film-button:hover { background: #f6e1d5; }
 .down { position: absolute; bottom: 1.4rem; left: calc(50% - 21px); width: 42px; height: 42px; display: grid; place-items: center; text-decoration: none; color: white; border: 1px solid #ffffff82; background: #18283780; border-radius: 50%; font-size: 1.25rem; }
@@ -66,6 +67,8 @@ h2 { font-size: clamp(2.6rem,5.2vw,5.7rem); line-height: .99; letter-spacing: -.
 @media (max-width: 670px) {
   h1 { font-size: clamp(4.1rem,17vw,6.3rem); }
   .hero-content p { margin: 1rem 0 1.35rem; }
+  .hero-links { gap: .5rem; }
+  .hero-links .film-button { gap: .4rem; padding-inline: .7rem; font-size: .81rem; }
   .down { bottom: 1rem; }
   .centered { padding-inline: 6vw; }
 }
