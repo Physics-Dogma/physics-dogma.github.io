@@ -13,12 +13,55 @@ const menu = document.querySelector('.sections');
 const authors = document.querySelector('.authors');
 const filmBox = golf.parentElement;
 let initialWidth;
+const mobile = matchMedia('(max-width: 700px), (pointer: coarse)');
+const canvas = scene.querySelector('.golf-frames');
+const sheets = new Map();
+let frameMode = false;
+let frameError = false;
+let wanted = 0;
+let painted = -1;
+
+// 362 frames at 30 fps. Keep the previous canvas pixels until the next sheet decodes.
+function drawFrame() {
+  if (!frameMode || painted === wanted) return;
+  const image = sheets.get(Math.floor(wanted / 12));
+  if (!image?.naturalWidth) return;
+  const x = (wanted % 3) * 640;
+  const y = Math.floor((wanted % 12) / 3) * 360;
+  canvas.getContext('2d').drawImage(image, x, y, 640, 360, 0, 0, 640, 360);
+  painted = wanted;
+}
+
+function showFrame(fraction) {
+  const next = Math.round(fraction * 361);
+  const direction = next < wanted ? -1 : 1;
+  wanted = next;
+  const index = Math.floor(next / 12);
+  for (const key of sheets.keys()) {
+    if (Math.abs(key - index) > 1) sheets.delete(key);
+  }
+  for (const key of [index, index + direction, index - direction]) {
+    if (key < 0 || key > 30 || sheets.has(key)) continue;
+    const image = new Image();
+    sheets.set(key, image);
+    image.onload = drawFrame;
+    image.onerror = () => {
+      sheets.delete(key);
+      if (frameMode && key === Math.floor(wanted / 12)) {
+        frameError = true;
+        configurePlayback();
+      }
+    };
+    image.src = 'media/golf-mobile/' + key + '.webp';
+  }
+  drawFrame();
+}
 
 function fitOverview() {
   const height = window.innerHeight - menu.offsetHeight;
   track.style.setProperty('--menu-height', menu.offsetHeight + 'px');
   const minFilm = Math.min(window.innerHeight * .36, scene.clientWidth * 9 / 16);
-  track.classList.toggle('compact', abstract.offsetHeight + minFilm > height);
+  track.classList.toggle('compact', !frameMode && abstract.offsetHeight + minFilm > height);
   const compact = track.classList.contains('compact');
   initialWidth = motion.matches || compact ? golf.getBoundingClientRect().width :
     Math.min(filmBox.clientWidth * .9, window.innerHeight * .79, filmBox.clientHeight * 1.6);
@@ -45,6 +88,10 @@ function updateGolf() {
   const lift = progress > .5 ? startHeight - height : Math.min(60, window.innerHeight * .08);
   scene.style.setProperty('--lift', (1 - eased) * lift + 'px');
 
+  if (frameMode) {
+    showFrame(clamp(progress / (1 - edge)));
+    return;
+  }
   if (!Number.isFinite(golf.duration) || golf.seeking) return;
   const frame = 1 / Number(golf.dataset.fps);
   const target = clamp(progress / (1 - edge)) * (golf.duration - frame);
@@ -103,9 +150,12 @@ document.addEventListener('visibilitychange', () => {
 
 function configurePlayback() {
   track.classList.toggle('scrubbing', !motion.matches);
+  frameMode = mobile.matches && !motion.matches && !frameError;
+  track.classList.toggle('frame-mode', frameMode);
+  if (!frameMode) sheets.clear();
   golf.pause();
   golf.controls = motion.matches;
-  golf.preload = motion.matches ? 'metadata' : 'auto';
+  golf.preload = frameMode ? 'none' : motion.matches ? 'metadata' : 'auto';
   for (const video of demos) {
     video.controls = motion.matches || !video.closest('.core');
     if (motion.matches) video.pause();
@@ -124,6 +174,7 @@ window.addEventListener('scroll', onScroll, {passive: true});
 window.addEventListener('resize', fitOverview);
 window.addEventListener('pageshow', onScroll);
 motion.addEventListener('change', configurePlayback);
+mobile.addEventListener('change', configurePlayback);
 configurePlayback();
 
 const links = [...menu.querySelectorAll('a')];
