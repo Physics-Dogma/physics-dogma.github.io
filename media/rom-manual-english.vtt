@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.750
+With one mode, the predicted peak force is 451 N.
+
+00:00:05.750 --> 00:00:11.400
+We compared peak force and compute time for models with 1 to 60 modes.
+
+00:00:11.400 --> 00:00:13.999
+We chose nine modes for the fastest solve within the 5% error limit.

@@ -1,94 +1,86 @@
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const hero = document.querySelector('.hero');
-const opening = document.getElementById('opening');
-const scenes = [...document.querySelectorAll('.hero-content, .hero-viewport, .chapter')];
-const players = scenes.map(section => section.querySelector('video'));
-let active = null;
-let resumeOnShow = false;
-let lastScrollY = window.scrollY;
+const tracks = Array.from(document.querySelectorAll('.scroll-track'), element => ({
+  element,
+  scene: element.querySelector('.scene'),
+  videos: [...element.querySelectorAll('video')]
+}));
+const players = tracks.flatMap(track => track.videos);
+const clamp = value => Math.max(0, Math.min(1, value));
 
-function playVisible(video) {
-  if (motion.matches || document.hidden || !video) return;
-  video.play().catch(error => {
-    // Scrolling away or hiding the tab can interrupt a pending play request.
-    if (error.name === 'AbortError') return;
-    if (active === opening && video === opening && opening.paused) hero.classList.add('held');
-  });
+function scrub(video, progress) {
+  const edge = 0.1;
+  const zoom = clamp(Math.min(progress, 1 - progress) / edge);
+  const eased = zoom * zoom * (3 - 2 * zoom);
+  video.style.setProperty('--video-scale', 0.9 + 0.1 * eased);
+
+  if (!Number.isFinite(video.duration) || video.seeking) return;
+  const frame = 1 / Number(video.dataset.fps || 24);
+  const playback = clamp((progress - edge) / (1 - 2 * edge));
+  const target = playback * (video.duration - frame);
+  if (Math.abs(video.currentTime - target) >= frame / 2) video.currentTime = target;
 }
 
-function selectScene() {
-  const scrollY = window.scrollY;
-  const returning = scrollY < lastScrollY || (scrollY === lastScrollY && active === opening);
-  lastScrollY = scrollY;
-  const center = window.innerHeight / 2;
-  const index = scenes.findIndex(section => {
-    const bounds = section.getBoundingClientRect();
-    return bounds.top <= center && center < bounds.bottom;
-  });
-  let next = players[index] || null;
-  const golf = players[0].getBoundingClientRect();
-  const intro = opening.getBoundingClientRect();
-  if (center < intro.top) {
-    // Wait for the golf demo to scroll into view, especially on narrow screens.
-    next = golf.top <= window.innerHeight - golf.height / 2 ? players[0] : null;
-  } else if (center < hero.getBoundingClientRect().bottom || (returning && intro.bottom > 0)) {
-    next = opening;
-  }
-  if (active === next) return;
+function updateTrack({element, scene, videos}) {
+  const bounds = element.getBoundingClientRect();
+  const section = scene.getBoundingClientRect();
+  const distance = (bounds.height - section.height) / videos.length;
+  if (distance <= 0) return;
 
-  if (active) active.pause();
-  if (active === opening) {
-    // Prepare the opening frame offscreen so returning needs no seek.
-    opening.currentTime = 0;
-  }
-  active = next;
-  resumeOnShow = false;
-  if (!next) return;
-  if (next === opening) {
-    hero.classList.remove('held');
-  } else if (next.ended) {
-    next.currentTime = 0;
-  }
-  playVisible(next);
-}
-
-opening.addEventListener('ended', () => hero.classList.add('held'));
-for (const player of players) {
-  player.addEventListener('play', () => {
-    if (player.paused) return;
-    for (const other of players) {
-      if (other !== player) other.pause();
-    }
+  // The golf demo and Part 1 share a section. Let the page move normally
+  // between their two pinned positions so the neighboring content stays visible.
+  let pin = 0;
+  videos.forEach((video, index) => {
+    const rect = video.getBoundingClientRect();
+    const center = rect.top - section.top + rect.height / 2;
+    const start = Math.min(0, window.innerHeight / 2 - center);
+    const top = bounds.top + index * distance;
+    pin = Math.min(pin, Math.max(start, top));
+    scrub(video, clamp((start - top) / distance));
   });
+  scene.style.setProperty('--pin-top', pin + 'px');
 }
 
 let scheduled = false;
 function onScroll() {
-  if (scheduled) return;
+  if (scheduled || motion.matches) return;
   scheduled = true;
   requestAnimationFrame(() => {
     scheduled = false;
-    selectScene();
+    if (!motion.matches) tracks.forEach(updateTrack);
   });
+}
+
+function configurePlayback() {
+  for (const {element, videos} of tracks) {
+    element.style.setProperty('--clips', videos.length);
+    element.classList.toggle('scrubbing', !motion.matches);
+  }
+  for (const video of players) {
+    video.pause();
+    video.controls = motion.matches;
+    video.preload = motion.matches ? 'metadata' : 'auto';
+  }
+  onScroll();
+}
+
+for (const video of players) {
+  video.addEventListener('loadedmetadata', onScroll);
+  video.addEventListener('seeked', onScroll);
+  video.addEventListener('play', () => {
+    for (const other of players) {
+      if (other !== video) other.pause();
+    }
+  });
+}
+if ('ResizeObserver' in window) {
+  const observer = new ResizeObserver(onScroll);
+  tracks.forEach(({scene}) => observer.observe(scene));
 }
 window.addEventListener('scroll', onScroll, {passive: true});
 window.addEventListener('resize', onScroll);
 window.addEventListener('pageshow', onScroll);
-selectScene();
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    resumeOnShow = !!active && !active.paused;
-    players.forEach(video => video.pause());
-  } else if (resumeOnShow) {
-    resumeOnShow = false;
-    playVisible(active);
-  }
-});
-motion.addEventListener('change', () => {
-  if (motion.matches) players.forEach(video => video.pause());
-  else if (active && !active.ended) playVisible(active);
-});
+motion.addEventListener('change', configurePlayback);
+configurePlayback();
 
 if ('IntersectionObserver' in window) {
   const reveal = new IntersectionObserver(entries => {
