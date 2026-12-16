@@ -6,125 +6,194 @@
   <meta name="theme-color" content="#101e2a">
   <meta name="description" content="Physics Dogma couples robot dynamics to physical models of deformable solids, liquids and grains. Explore the simulations, measurements and paper.">
   <title>Physics Dogma | Robot–material interaction</title>
-  <link rel="stylesheet" href="style.css?v=slower-part4">
-  <script src="page.js?v=scroll-chapters" defer></script>
+  <link rel="stylesheet" href="style.css?v=overview-17">
+  <script src="page.js?v=overview-17" defer></script>
 </head>
 <body>
   <a class="skip" href="#opening-title">Skip introduction</a>
+  <nav class="sections" aria-label="Page sections">
+    <a href="#main" aria-current="location">Overview</a>
+    <a href="#opening-title">Core Physics</a>
+    <a href="#method">Differentiable simulation</a>
+    <a href="#reduction">Reduced-order modeling</a>
+    <a href="#validation">Validation</a>
+    <a href="#contact">Contact</a>
+  </nav>
   <main id="main">
-    <div class="scroll-track">
-    <section class="hero scene" aria-labelledby="title">
+    <section class="hero" aria-labelledby="title">
       <div class="hero-content">
         <h1 id="title">Physics Dogma<span>.</span></h1>
         <p class="authors">
           <span>Jinu Jeong (<a href="mailto:jinu@jinujeong.com">jinu@jinujeong.com</a>)</span>
           <span>Mingyo Seo (<a href="mailto:mingyo.seo@ucf.edu">mingyo.seo@ucf.edu</a>)</span>
         </p>
-        <section class="abstract" aria-labelledby="abstract-title">
-          <h2 id="abstract-title">Abstract</h2>
-          <p>We developed a multiphysics simulation framework for robotic applications spanning design, evaluation, planning, and learning. Simulation enables these activities when physical experiments or representative data are unavailable, but these applications require accurate predictions of interaction dynamics. Computational approximations can distort material responses and interaction forces, while detailed physical models remain costly. We present Physics Dogma, a physics engine that couples deformable robots with different objects and environments. The framework supports deformable solids, shells, liquids, granular media, and environmental loads. Reduced-order models, parallel computation on graphics processors, and contact-triggered solves reduce computational cost, while differentiable simulation fits physical parameters to measurements. Physics simulation ran faster than real time on average in 14 of 16 representative task types on a single workstation, excluding rendering. We evaluated the framework in Franka Emika Panda robot scenarios and validated its physical responses through four experimental comparisons and four theoretical benchmarks.</p>
-        </section>
         <div class="hero-links">
           <a class="film-button" href="https://github.com/Physics-Dogma/Physics-Dogma">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="currentColor">
               <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/>
             </svg>
-            Code on GitHub
+            Code
           </a>
           <a class="film-button" href="https://arxiv.org/abs/2612.23728">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
               <path d="M3 1h6l4 4v10H3z M9 1v4h4 M5 8h6 M5 11h5"/>
             </svg>
-            Paper on arXiv
+            Paper
           </a>
         </div>
-        <div class="golf-track">
-          <video class="golf-demo" data-fps="60" controls muted playsinline preload="none" poster="media/golf.jpg?v=blender"
-                 width="1600" height="900" aria-label="Physics Dogma simulation of a robot hitting a golf ball out of sand, through a fountain and into a pond.">
-            <source src="media/golf.mp4?v=scroll" type="video/mp4">
-            <a href="media/golf.mp4?v=scroll">Watch the golf simulation</a>
-          </video>
+      </div>
+      <div class="scroll-track">
+        <div class="overview-stage">
+          <div class="golf-track" id="golf">
+            <video class="golf-demo" data-fps="60" controls muted playsinline preload="none" poster="media/golf.jpg?v=blender"
+                   width="1600" height="900" aria-label="Physics Dogma simulation of a robot hitting a golf ball out of sand, through a fountain and into a pond.">
+              <source src="media/golf.mp4?v=scroll" type="video/mp4">
+              <a href="media/golf.mp4?v=scroll">Watch the golf simulation</a>
+            </video>
+          </div>
+          <section id="abstract" class="abstract" aria-labelledby="abstract-title">
+            <h2 id="abstract-title">Abstract</h2>
+            <p>We developed a multiphysics simulation framework for robotic applications spanning design, evaluation, planning, and learning. Simulation enables these activities when physical experiments or representative data are unavailable, but these applications require accurate predictions of interaction dynamics. Computational approximations can distort material responses and interaction forces, while detailed physical models remain costly. We present Physics Dogma, a physics engine that couples deformable robots with different objects and environments. The framework supports deformable solids, shells, liquids, granular media, and environmental loads. Reduced-order models, parallel computation on graphics processors, and contact-triggered solves reduce computational cost, while differentiable simulation fits physical parameters to measurements. Physics simulation ran faster than real time on average in 14 of 16 representative task types on a single workstation, excluding rendering. We evaluated the framework in Franka Emika Panda robot scenarios and validated its physical responses through four experimental comparisons and four theoretical benchmarks.</p>
+          </section>
         </div>
       </div>
-      <header class="opening-heading">
-        <p class="part">Part 1 of 4</p>
-        <h2 id="opening-title">Main physics</h2>
-      </header>
-      <div class="hero-viewport">
-        <video class="hero-image" id="opening" controls muted playsinline preload="auto" poster="media/triptych-open.jpg" aria-label="A Fin Ray gripper grasps a cylinder, water flows into a pitcher, and an aluminum can buckles under compression.">
-          <source src="media/simulation-triptych.mp4?v=scroll-chapters" type="video/mp4">
-          <source src="media/simulation-triptych.webm" type="video/webm">
-        </video>
-      </div>
-      <a class="down" href="#method" aria-label="Scroll to Part 2, Differentiable simulation">↓</a>
     </section>
-    </div>
 
-    <div class="scroll-track">
+    <section class="core" aria-labelledby="opening-title">
+      <header class="opening-heading">
+        <h2 id="opening-title">Core Physics</h2>
+      </header>
+      <div class="physics-grid">
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Tennis ball bounce" poster="media/core/tennis.jpg" src="media/core/tennis.mp4"></video>
+          <figcaption>Tennis ball bounce</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Purifier filling" poster="media/core/purifier.jpg" src="media/core/purifier.mp4"></video>
+          <figcaption>Purifier filling</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Beer pong" poster="media/core/beer-pong.jpg?v=wide16" src="media/core/beer-pong.mp4?v=wide16"></video>
+          <figcaption>Beer pong</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Plastic deformation" poster="media/core/can.jpg?v=wide16" src="media/core/can.mp4?v=wide16"></video>
+          <figcaption>Plastic deformation</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Composite sandwich beam" poster="media/core/beam.jpg" src="media/core/beam.mp4"></video>
+          <figcaption>Composite sandwich beam</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Orifice flow" poster="media/core/orifice.jpg" src="media/core/orifice.mp4"></video>
+          <figcaption>Orifice flow</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Space and planetary environments" poster="media/core/space.jpg?v=wide16" src="media/core/space.mp4?v=wide16"></video>
+          <figcaption>Space and planetary environments</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Train vehicle vibration" poster="media/core/train.jpg" src="media/core/train.mp4"></video>
+          <figcaption>Train vehicle vibration</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Fin Ray grasping" poster="media/core/fin-ray.jpg" src="media/core/fin-ray.mp4"></video>
+          <figcaption>Fin Ray grasping</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Hourglass flip" poster="media/core/hourglass.jpg" src="media/core/hourglass.mp4"></video>
+          <figcaption>Hourglass flip</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Drone handover" poster="media/core/drone.jpg" src="media/core/drone.mp4"></video>
+          <figcaption>Drone handover</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Flexible-wing flight" poster="media/core/wing.jpg" src="media/core/wing.mp4"></video>
+          <figcaption>Flexible-wing flight</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Cloth folding" poster="media/core/cloth.jpg" src="media/core/cloth.mp4"></video>
+          <figcaption>Cloth folding</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Surface vessel" poster="media/core/vessel.jpg" src="media/core/vessel.mp4"></video>
+          <figcaption>Surface vessel</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Underwater drone" poster="media/core/rov.jpg" src="media/core/rov.mp4"></video>
+          <figcaption>Underwater drone</figcaption>
+        </figure>
+        <figure>
+          <video muted playsinline loop controls preload="none" width="640" height="360"
+                 aria-label="Hair" poster="media/core/hair.jpg" src="media/core/hair.mp4"></video>
+          <figcaption>Hair</figcaption>
+        </figure>
+      </div>
+      <a class="down" href="#method" aria-label="Scroll to Differentiable simulation">↓</a>
+    </section>
+
     <section id="method" class="scene centered chapter" aria-labelledby="method-title">
       <div class="content">
-        <p class="part">Part 2 of 4</p>
         <h2 id="method-title">Differentiable simulation</h2>
-        <video controls muted playsinline preload="none" poster="media/real-to-sim.jpg?v=fit-dec14" aria-label="Part 2: Differentiable simulation">
-          <source src="media/real-to-sim.mp4?v=scroll-chapters" type="video/mp4">
-          <source src="media/real-to-sim.webm?v=fit-dec14" type="video/webm">
+        <video controls muted playsinline preload="none" poster="media/real-to-sim.jpg?v=framecrop2" aria-label="Differentiable simulation">
+          <source src="media/real-to-sim.mp4?v=framecrop2" type="video/mp4">
+          <source src="media/real-to-sim.webm?v=framecrop2" type="video/webm">
           <track kind="captions" label="English" srclang="en" src="media/real-to-sim-english.vtt?v=fit-dec14">
         </video>
         <p class="copy">Differentiable simulation estimates a tennis ball’s material properties from a video of its bounce, and an AI agent checks whether those estimates are physically plausible.</p>
       </div>
     </section>
-    </div>
 
-    <div class="scroll-track">
     <section id="reduction" class="scene centered chapter" aria-labelledby="reduction-title">
       <div class="content">
-        <p class="part">Part 3 of 4</p>
         <h2 id="reduction-title">Reduced-order modeling (ROM)</h2>
-        <video controls muted playsinline preload="none" poster="media/rom-manual.jpg" aria-label="Part 3: Reduced-order modeling">
-          <source src="media/rom-manual.mp4" type="video/mp4">
-          <source src="media/rom-manual.webm" type="video/webm">
+        <video controls muted playsinline preload="none" poster="media/rom-manual.jpg?v=framecrop2" aria-label="Reduced-order modeling">
+          <source src="media/rom-manual.mp4?v=framecrop2" type="video/mp4">
+          <source src="media/rom-manual.webm?v=framecrop2" type="video/webm">
           <track kind="captions" label="English" srclang="en" src="media/rom-manual-english.vtt?v=2">
         </video>
         <p class="copy">We compared 60 reduced models of the same tennis ball. We chose the nine-mode model because it ran fastest among those that predicted peak impact force within 5% of the full simulation.</p>
       </div>
     </section>
-    </div>
 
-    <div class="scroll-track applications-track">
-    <section id="simulations" class="scene centered chapter" aria-labelledby="simulations-title">
-      <div class="content">
-        <p class="part">Part 4 of 4</p>
-        <h2 id="simulations-title">Other physics</h2>
-        <video controls muted playsinline preload="none" poster="media/applications.jpg?v=other-physics" aria-label="Part 4: Other physics">
-          <source src="media/applications.mp4?v=scroll-chapters" type="video/mp4">
-          <source src="media/applications.webm?v=other-physics" type="video/webm">
-          <track kind="captions" label="English" srclang="en" src="media/applications-english.vtt?v=other-physics">
-        </video>
-        <p class="copy">When the robot flips an hourglass, 3,468 grains fall through its narrow neck. In the Moon–Mars rally, a change in gravity alters the ball’s flight path and the time each paddle has to meet it.</p>
-      </div>
-    </section>
-    </div>
+    <section id="validation" class="evidence" aria-label="Validation">
+      <section class="centered" aria-labelledby="validation-title">
+        <div class="content">
+          <h2 id="validation-title">Experimental validation</h2>
+          <p class="copy">We compare the simulations with recordings of four experiments. For the tennis ball, we use the first rebound to estimate its properties and reserve the second rebound to test the prediction. The model predicts a higher second bounce than the camera records.</p>
+          <a class="chart" href="media/experimental.png?v=44ae698d87"><img loading="lazy" src="media/experimental.png?v=44ae698d87" width="2400" height="1278" alt="Four experimental comparisons of bounce, filling, entry and buckling"></a>
+        </div>
+      </section>
 
-    <section id="validation" class="centered evidence" aria-labelledby="validation-title">
-      <div class="content">
-        <h2 id="validation-title">Validation</h2>
-        <p class="copy">We compare the simulations with recordings of four experiments. For the tennis ball, we use the first rebound to estimate its properties and reserve the second rebound to test the prediction. The model predicts a higher second bounce than the camera records.</p>
-        <a class="chart" href="media/experimental.png?v=44ae698d87"><img loading="lazy" src="media/experimental.png?v=44ae698d87" width="2400" height="1278" alt="Four experimental comparisons of bounce, filling, entry and buckling"></a>
-      </div>
+      <section id="benchmarks" class="centered" aria-labelledby="benchmarks-title">
+        <div class="content">
+          <h2 id="benchmarks-title">Theoretical validation</h2>
+          <p class="copy">For cases with a known theoretical solution, we can check the simulation directly against that prediction. We compare how far a loaded beam bends, how fast a tank drains, how long a ball stays in flight, and how a train vibrates as it crosses rail joints.</p>
+          <a class="chart" href="media/theory.png?v=b70f8840f0"><img loading="lazy" src="media/theory.png?v=b70f8840f0" width="2400" height="1146" alt="Simulations compared with beam, drainage, flight and rail vibration theory"></a>
+        </div>
+      </section>
     </section>
 
-    <section class="centered evidence" aria-labelledby="benchmarks-title">
-      <div class="content">
-        <h2 id="benchmarks-title">Theoretical benchmarks</h2>
-        <p class="copy">For cases with a known theoretical solution, we can check the simulation directly against that prediction. We compare how far a loaded beam bends, how fast a tank drains, how long a ball stays in flight, and how a train vibrates as it crosses rail joints.</p>
-        <a class="chart" href="media/theory.png?v=b70f8840f0"><img loading="lazy" src="media/theory.png?v=b70f8840f0" width="2400" height="1146" alt="Simulations compared with beam, drainage, flight and rail vibration theory"></a>
-      </div>
-    </section>
-
-    <section class="scene centered paper" aria-labelledby="paper-title"><div class="content reveal">
-      <h2 id="paper-title">Physics Dogma<span>.</span></h2>
-      <p class="copy">Jinu Jeong &nbsp;·&nbsp; Mingyo Seo</p>
-    </div></section>
+    <footer id="contact">
+      <h2>Contact</h2>
+      <a href="mailto:jinu@jinujeong.com">jinu@jinujeong.com</a>
+    </footer>
   </main>
 </body>
 </html>

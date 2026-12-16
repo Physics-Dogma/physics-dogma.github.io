@@ -1,95 +1,173 @@
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const tracks = Array.from(document.querySelectorAll('.scroll-track'), element => ({
-  element,
-  scene: element.querySelector('.scene'),
-  videos: [...element.querySelectorAll('video')]
-}));
-const players = tracks.flatMap(track => track.videos);
+const track = document.querySelector('.scroll-track');
+const scene = track.querySelector('.overview-stage');
+const golf = scene.querySelector('video');
+const demos = [...document.querySelectorAll('.core video, .chapter video')];
+const visible = new Set();
+const resume = new Set();
 const clamp = value => Math.max(0, Math.min(1, value));
 
-function scrub(video, progress) {
-  const edge = 0.1;
-  const zoom = clamp(Math.min(progress, 1 - progress) / edge);
-  const eased = zoom * zoom * (3 - 2 * zoom);
-  video.style.setProperty('--video-scale', 0.9 + 0.1 * eased);
+const abstract = scene.querySelector('.abstract');
+const menu = document.querySelector('.sections');
 
-  if (!Number.isFinite(video.duration) || video.seeking) return;
-  const frame = 1 / Number(video.dataset.fps || 24);
-  const playback = clamp((progress - edge) / (1 - 2 * edge));
-  const target = playback * (video.duration - frame);
-  if (Math.abs(video.currentTime - target) >= frame / 2) video.currentTime = target;
+const authors = document.querySelector('.authors');
+const filmBox = golf.parentElement;
+let initialWidth;
+
+function fitOverview() {
+  const height = window.innerHeight - menu.offsetHeight;
+  track.style.setProperty('--menu-height', menu.offsetHeight + 'px');
+  const minFilm = Math.min(window.innerHeight * .36, scene.clientWidth * 9 / 16);
+  track.classList.toggle('compact', abstract.offsetHeight + minFilm > height);
+  const compact = track.classList.contains('compact');
+  initialWidth = motion.matches || compact ? golf.getBoundingClientRect().width :
+    Math.min(filmBox.clientWidth * .9, window.innerHeight * .79, filmBox.clientHeight * 1.6);
+  authors.style.setProperty('--initial-film-width', initialWidth + 'px');
+  onScroll();
 }
 
-function updateTrack({element, scene, videos}) {
-  const bounds = element.getBoundingClientRect();
-  const section = scene.getBoundingClientRect();
-  const distance = (bounds.height - section.height) / videos.length;
+function updateGolf() {
+  const bounds = track.getBoundingClientRect();
+  const distance = bounds.height - scene.offsetHeight;
   if (distance <= 0) return;
+  const pin = menu.offsetHeight - bounds.top;
+  const progress = clamp(pin / distance);
+  const edge = .10;
+  const entry = clamp(1 + pin / Math.max(1, track.offsetTop - menu.offsetHeight));
+  const zoom = Math.min(entry, clamp((1 - progress) / edge));
+  const eased = zoom * zoom * (3 - 2 * zoom);
+  const height = filmBox.clientHeight;
+  const width = Math.min(filmBox.clientWidth, 2.55 * height);
+  const initial = initialWidth;
+  const startHeight = initial * 9 / 16;
+  scene.style.setProperty('--film-width', initial + (width - initial) * eased + 'px');
+  scene.style.setProperty('--film-height', startHeight + (height - startHeight) * eased + 'px');
+  const lift = progress > .5 ? startHeight - height : Math.min(60, window.innerHeight * .08);
+  scene.style.setProperty('--lift', (1 - eased) * lift + 'px');
 
-  // The golf demo and Part 1 share a section. Let the page move normally
-  // between their two pinned positions so the neighboring content stays visible.
-  let pin = 0;
-  videos.forEach((video, index) => {
-    const rect = video.getBoundingClientRect();
-    const center = rect.top - section.top + rect.height / 2;
-    const start = Math.min(0, window.innerHeight / 2 - center);
-    const top = bounds.top + index * distance;
-    pin = Math.min(pin, Math.max(start, top));
-    scrub(video, clamp((start - top) / distance));
-  });
-  scene.style.setProperty('--pin-top', pin + 'px');
+  if (!Number.isFinite(golf.duration) || golf.seeking) return;
+  const frame = 1 / Number(golf.dataset.fps);
+  const target = clamp(progress / (1 - edge)) * (golf.duration - frame);
+  // Keep the ball visible through the low bunker shot and the upward cut.
+  const focus = 50 + 42 * clamp((target - .7) / .5) - 75 * clamp((target - 1.85) / .65)
+    + 33 * clamp((target - 3.5) / .7);
+  scene.style.setProperty('--focus', focus + '%');
+  if (Math.abs(golf.currentTime - target) >= frame / 2) golf.currentTime = target;
 }
 
 let scheduled = false;
 function onScroll() {
-  if (scheduled || motion.matches) return;
+  if (scheduled) return;
   scheduled = true;
   requestAnimationFrame(() => {
     scheduled = false;
-    if (!motion.matches) tracks.forEach(updateTrack);
+    if (!motion.matches) updateGolf();
+    highlightSection();
   });
 }
+
+function playDemo(video) {
+  if (motion.matches || document.hidden || !visible.has(video)) return;
+  if (video.ended) video.currentTime = 0;
+  video.play().catch(error => {
+    if (error.name !== 'AbortError') video.controls = true;
+  });
+}
+
+const observer = new IntersectionObserver(entries => {
+  for (const {target, intersectionRatio} of entries) {
+    if (intersectionRatio >= 0.4) {
+      visible.add(target);
+      playDemo(target);
+    } else {
+      visible.delete(target);
+      resume.delete(target);
+      target.pause();
+      if (target.closest('.core') && target.readyState) target.currentTime = 0;
+    }
+  }
+}, {threshold: 0.4});
+demos.forEach(video => observer.observe(video));
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    for (const video of demos) {
+      if (!video.paused) resume.add(video);
+      video.pause();
+    }
+  } else {
+    resume.forEach(playDemo);
+    resume.clear();
+  }
+});
 
 function configurePlayback() {
-  for (const {element, videos} of tracks) {
-    element.style.setProperty('--clips', videos.length);
-    element.classList.toggle('scrubbing', !motion.matches);
+  track.classList.toggle('scrubbing', !motion.matches);
+  golf.pause();
+  golf.controls = motion.matches;
+  golf.preload = motion.matches ? 'metadata' : 'auto';
+  for (const video of demos) {
+    video.controls = motion.matches || !video.closest('.core');
+    if (motion.matches) video.pause();
+    else playDemo(video);
   }
-  for (const video of players) {
-    video.pause();
-    video.controls = motion.matches;
-    video.preload = motion.matches ? 'metadata' : 'auto';
-  }
-  onScroll();
+  fitOverview();
 }
 
-for (const video of players) {
-  video.addEventListener('loadedmetadata', onScroll);
-  video.addEventListener('seeked', onScroll);
-  video.addEventListener('play', () => {
-    for (const other of players) {
-      if (other !== video) other.pause();
-    }
-  });
-}
+golf.addEventListener('loadedmetadata', onScroll);
+golf.addEventListener('seeked', onScroll);
 if ('ResizeObserver' in window) {
-  const observer = new ResizeObserver(onScroll);
-  tracks.forEach(({scene}) => observer.observe(scene));
+  const sizeObserver = new ResizeObserver(fitOverview);
+  [menu, abstract, scene].forEach(node => sizeObserver.observe(node));
 }
 window.addEventListener('scroll', onScroll, {passive: true});
-window.addEventListener('resize', onScroll);
+window.addEventListener('resize', fitOverview);
 window.addEventListener('pageshow', onScroll);
 motion.addEventListener('change', configurePlayback);
 configurePlayback();
 
-if ('IntersectionObserver' in window) {
-  const reveal = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('arriving');
-        reveal.unobserve(entry.target);
-      }
-    }
-  }, {rootMargin: '0px 0px -12% 0px'});
-  document.querySelectorAll('.reveal').forEach(section => reveal.observe(section));
+const links = [...menu.querySelectorAll('a')];
+const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+
+function highlightSection() {
+  const threshold = window.innerHeight * 0.45;
+  let index = 0;
+  sections.forEach((section, i) => {
+    if (section.getBoundingClientRect().top <= threshold) index = i;
+  });
+  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+    index = links.length - 1;
+  }
+  const current = links[index];
+  if (current.hasAttribute('aria-current')) return;
+  menu.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  current.setAttribute('aria-current', 'location');
+  menu.scrollLeft = current.offsetLeft + (current.offsetWidth - menu.clientWidth) / 2;
 }
+
+function jumpToSection(target) {
+  let top = target.getBoundingClientRect().top + window.scrollY - menu.offsetHeight;
+  if (target.id === "opening-title") top -= 20;
+  if (scene.contains(target) && !motion.matches) {
+    top = window.scrollY + track.getBoundingClientRect().top - menu.offsetHeight;
+    if (target.closest('.abstract')) top += (track.offsetHeight - scene.offsetHeight) * .1;
+  }
+  window.scrollTo({top, behavior: 'instant'});
+  target.tabIndex = -1;
+  target.focus({preventScroll: true});
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    jumpToSection(target);
+  });
+});
+window.addEventListener('load', () => {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target) jumpToSection(target);
+});
