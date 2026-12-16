@@ -1,7 +1,7 @@
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const hero = document.querySelector('.hero');
 const opening = document.getElementById('opening');
-const scenes = [...document.querySelectorAll('.hero, .chapter')];
+const scenes = [...document.querySelectorAll('.hero-content, .hero-viewport, .chapter')];
 const players = scenes.map(section => section.querySelector('video'));
 let active = null;
 let resumeOnShow = false;
@@ -25,7 +25,15 @@ function selectScene() {
     const bounds = section.getBoundingClientRect();
     return bounds.top <= center && center < bounds.bottom;
   });
-  const next = returning && opening.getBoundingClientRect().bottom > 0 ? opening : players[index] || null;
+  let next = players[index] || null;
+  const golf = players[0].getBoundingClientRect();
+  const intro = opening.getBoundingClientRect();
+  if (center < intro.top) {
+    // Wait for the golf demo to scroll into view, especially on narrow screens.
+    next = golf.top <= window.innerHeight - golf.height / 2 ? players[0] : null;
+  } else if (center < hero.getBoundingClientRect().bottom || (returning && intro.bottom > 0)) {
+    next = opening;
+  }
   if (active === next) return;
 
   if (active) active.pause();
