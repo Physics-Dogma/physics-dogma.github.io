@@ -33,52 +33,23 @@ a:focus-visible, button:focus-visible, video:focus-visible {
 h1 { text-align: center; font-size: clamp(5rem,9.8vw,10rem); line-height: .87; letter-spacing: -.075em; }
 h1 span { color: var(--accent); }
 .authors {
-  width: var(--initial-film-width, 100%); position: relative; left: 50%; transform: translateX(-50%);
   display: flex; flex-wrap: wrap; justify-content: flex-end; text-align: right; gap: .3rem 1.5rem; margin: 1.5rem 0;
   font-size: clamp(1rem, 1.55vw, 1.45rem); line-height: 1.45;
 }
 .authors a { color: #235d79; text-decoration-thickness: 1px; }
 .authors a:hover { color: var(--ink); }
-.overview-stage {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 100%; background: white; overflow: clip;
-}
-.golf-track { width: min(100%, 68rem); }
-.golf-demo, .golf-frames { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: contain; }
-.abstract { width: min(92%, 75rem); padding: clamp(.75rem, 2svh, 1.5rem) 0; }
+.golf-track, .abstract { width: min(90%, 68rem, 118svh); margin: auto; }
+.golf-demo { display: block; width: 100%; height: auto; aspect-ratio: 16/9; }
+.abstract { padding: 1.5rem 0 2.5rem; }
 .abstract h2 { font-size: clamp(1.1rem, 2.4svh, 1.5rem); letter-spacing: -.025em; line-height: 1.2; margin-bottom: .35rem; }
 .abstract p { color: #314557; font-size: clamp(.94rem, 1.17vw, 1.15rem); line-height: 1.45; }
-.scrubbing { overflow-anchor: none; }
-.scrubbing::after { content: ""; display: block; height: 275svh; }
-.scrubbing .overview-stage {
-  position: sticky; top: var(--menu-height, 52px);
-  height: calc(100dvh - var(--menu-height, 52px));
-}
-.scrubbing .golf-track {
-  width: 100%; min-height: min(36svh, 56.25vw); max-height: 56.25vw;
-  flex: 1; display: flex; justify-content: center; align-items: flex-start;
-}
-.scrubbing :is(.golf-demo, .golf-frames) {
-  height: var(--film-height, 100%); width: var(--film-width, 100%);
-  object-fit: cover; object-position: center var(--focus, 50%);
-}
-.scrubbing .abstract { flex: none; transform: translateY(var(--lift, 0px)); }
 @media (max-width: 700px) {
   .abstract p { font-size: clamp(.8125rem, 3.6vw, 1rem); line-height: 1.4; }
 }
 @media (max-height: 740px) and (max-width: 700px) {
-  .abstract { width: 94%; padding-block: .55rem; }
+  .abstract { padding-block: 1rem; }
   .abstract p { font-size: .8125rem; line-height: 1.32; }
 }
-.scrubbing.compact .overview-stage { height: auto; }
-.scrubbing.compact .golf-track { flex: none; width: min(100%, 94svh); }
-.scrubbing.compact :is(.golf-demo, .golf-frames) { height: auto; width: 100%; }
-.scrubbing.compact .abstract { transform: none; }
-.golf-frames, .frame-mode .golf-demo { display: none; }
-.frame-mode .golf-frames { display: block; background: center / cover url("media/golf.jpg"); }
-.frame-mode .overview-stage { height: auto; justify-content: flex-start; overflow: visible; }
-.frame-mode .golf-track { flex: none; height: min(56.25vw, 58svh); max-height: none; }
-.frame-mode .abstract { transform: none; }
 .hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
 .film-button { display: inline-flex; align-items: center; gap: .75rem; border-radius: 99px; background: var(--ink); color: white; padding: .8rem 1.15rem; font-weight: 650; font-size: .92rem; text-decoration: none; }
 .film-button:hover { background: #235d79; }

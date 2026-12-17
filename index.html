@@ -6,8 +6,11 @@
   <meta name="theme-color" content="#101e2a">
   <meta name="description" content="Physics Dogma couples robot dynamics to physical models of deformable solids, liquids and grains. Explore the simulations, measurements and paper.">
   <title>Physics Dogma | Robot–material interaction</title>
-  <link rel="stylesheet" href="style.css?v=mobile-18">
-  <script src="page.js?v=mobile-18" defer></script>
+  <link rel="stylesheet" href="style.css?v=standard-1">
+  <script src="page.js?v=standard-1" defer></script>
+  <link rel="stylesheet" href="lab/lab.css?v=gd4">
+  <script defer src="lab/solve.js?v=gd4"></script>
+  <script defer src="lab/lab.js?v=gd4"></script>
 </head>
 <body>
   <a class="skip" href="#opening-title">Skip introduction</a>
@@ -42,22 +45,17 @@
           </a>
         </div>
       </div>
-      <div class="scroll-track">
-        <div class="overview-stage">
-          <div class="golf-track" id="golf">
-            <canvas class="golf-frames" width="640" height="360" role="img" aria-label="A robot hits a golf ball out of sand, through a fountain and into a pond."></canvas>
-            <video class="golf-demo" data-fps="60" controls muted playsinline preload="none" poster="media/golf.jpg?v=blender"
-                   width="1600" height="900" aria-label="Physics Dogma simulation of a robot hitting a golf ball out of sand, through a fountain and into a pond.">
-              <source src="media/golf.mp4?v=scroll" type="video/mp4">
-              <a href="media/golf.mp4?v=scroll">Watch the golf simulation</a>
-            </video>
-          </div>
-          <section id="abstract" class="abstract" aria-labelledby="abstract-title">
-            <h2 id="abstract-title">Abstract</h2>
-            <p>We developed a multiphysics simulation framework for robotic applications spanning design, evaluation, planning, and learning. Simulation enables these activities when physical experiments or representative data are unavailable, but these applications require accurate predictions of interaction dynamics. Computational approximations can distort material responses and interaction forces, while detailed physical models remain costly. We present Physics Dogma, a physics engine that couples deformable robots with different objects and environments. The framework supports deformable solids, shells, liquids, granular media, and environmental loads. Reduced-order models, parallel computation on graphics processors, and contact-triggered solves reduce computational cost, while differentiable simulation fits physical parameters to measurements. Physics simulation ran faster than real time on average in 14 of 16 representative task types on a single workstation, excluding rendering. We evaluated the framework in Franka Emika Panda robot scenarios and validated its physical responses through four experimental comparisons and four theoretical benchmarks.</p>
-          </section>
-        </div>
+      <div class="golf-track" id="golf">
+        <video class="golf-demo" controls muted playsinline loop preload="metadata" poster="media/golf.jpg?v=blender"
+               width="1600" height="900" aria-label="Physics Dogma simulation of a robot hitting a golf ball out of sand, through a fountain and into a pond.">
+          <source src="media/golf.mp4?v=scroll" type="video/mp4">
+          <a href="media/golf.mp4?v=scroll">Watch the golf simulation</a>
+        </video>
       </div>
+      <section id="abstract" class="abstract" aria-labelledby="abstract-title">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>We developed a multiphysics simulation framework for robotic applications spanning design, evaluation, planning, and learning. Simulation enables these activities when physical experiments or representative data are unavailable, but these applications require accurate predictions of interaction dynamics. Computational approximations can distort material responses and interaction forces, while detailed physical models remain costly. We present Physics Dogma, a physics engine that couples deformable robots with different objects and environments. The framework supports deformable solids, shells, liquids, granular media, and environmental loads. Reduced-order models, parallel computation on graphics processors, and contact-triggered solves reduce computational cost, while differentiable simulation fits physical parameters to measurements. Physics simulation ran faster than real time on average in 14 of 16 representative task types on a single workstation, excluding rendering. We evaluated the framework in Franka Emika Panda robot scenarios and validated its physical responses through four experimental comparisons and four theoretical benchmarks.</p>
+      </section>
     </section>
 
     <section class="core" aria-labelledby="opening-title">
@@ -152,6 +150,49 @@
     <section id="method" class="scene centered chapter" aria-labelledby="method-title">
       <div class="content">
         <h2 id="method-title">Differentiable simulation</h2>
+        <div class="lab-switch" hidden role="group" aria-label="Display">
+          <button type="button" aria-pressed="true">Interactive</button>
+          <button type="button" aria-pressed="false">Video</button>
+        </div>
+        <div class="lab-panel" hidden>
+          <div class="lab">
+            <div class="lab-view">
+              <div class="test-grid">
+                <div><h3>Bounce</h3><canvas role="img" aria-label="Bouncing tennis ball"></canvas><span data-value></span><canvas class="test-plot" role="img" aria-label="Height in meters with post-impact ground truth over time"></canvas></div>
+                <div><h3>Compression</h3><canvas role="img" aria-label="Two plates compress the ball by 10 mm and release it"></canvas><span data-value></span><canvas class="test-plot" role="img" aria-label="Reaction force in newtons over time"></canvas></div>
+                <div><h3>Buoyancy</h3><canvas role="img" aria-label="Ball floating at equilibrium"></canvas><span data-value></span><canvas class="test-plot" role="img" aria-label="Equilibrium submerged volume in percent over time"></canvas></div>
+              </div>
+              <div class="lab-legend"><span>Simulation</span><span>Ground truth</span></div>
+              <div class="lab-playback">
+                <button type="button" data-play>Play</button>
+                <input type="range" min="0" max="1000" value="0" aria-label="Simulation time">
+                <span class="lab-time"></span>
+              </div>
+            </div>
+            <div class="lab-settings">
+            <label for="modulus">Young’s modulus<output for="modulus"></output>
+              <input id="modulus" type="range" min="2" max="65" step="0.01" value="14">
+              <span class="range-ends" aria-hidden="true"><span>2</span><span>65</span></span>
+            </label>
+            <label for="density">Shell density<output for="density"></output>
+              <input id="density" type="range" min="400" max="3200" step="1" value="1700">
+              <span class="range-ends" aria-hidden="true"><span>400</span><span>3,200</span></span>
+            </label>
+            <label for="damping">Damping β<output for="damping"></output>
+              <input id="damping" type="range" min="95" max="315" step="0.1" value="110">
+              <span class="range-ends" aria-hidden="true"><span>95</span><span>315</span></span>
+            </label>
+              <div class="fit-status"><span data-count></span><span data-loss></span></div>
+              <div class="lab-actions">
+                <button class="primary" type="button" data-run>Run gradient descent</button>
+                <button type="button" data-fit>Take one step</button>
+                <button type="button" data-reset>Randomize</button>
+              </div>
+              <p class="lab-explain" aria-live="polite"></p>
+            </div>
+          </div>
+          <p class="lab-note">Ground truth · 18.69 MPa · 1,277 kg/m³ · 233.9 µs</p>
+        </div>
         <video controls muted playsinline preload="none" poster="media/real-to-sim.jpg?v=framecrop2" aria-label="Differentiable simulation">
           <source src="media/real-to-sim.mp4?v=framecrop2" type="video/mp4">
           <source src="media/real-to-sim.webm?v=framecrop2" type="video/webm">
@@ -164,12 +205,42 @@
     <section id="reduction" class="scene centered chapter" aria-labelledby="reduction-title">
       <div class="content">
         <h2 id="reduction-title">Reduced-order modeling (ROM)</h2>
+        <div class="lab-switch" hidden role="group" aria-label="Display">
+          <button type="button" aria-pressed="true" data-pod>POD</button>
+          <button type="button" aria-pressed="false">Video</button>
+        </div>
+        <div class="lab-panel" hidden>
+          <div class="lab">
+            <div class="lab-view">
+              <div class="readings" aria-live="polite">
+                <span>Peak error<b>—</b></span>
+                <span title="Recorded solve time for the 10 ms POD experiment in the video">Solve time<b>—</b></span>
+                <span class="accent" title="Full FEM time divided by the selected model’s time for the complete impact">Speedup<b>—</b></span>
+              </div>
+              <div class="lab-legend"><span>Full FEM</span><span>ROM (POD)</span></div>
+              <canvas role="img" aria-label="Full and reduced tennis ball surface meshes and floor force during the first five milliseconds"></canvas>
+              <div class="lab-playback">
+                <button type="button" data-play>Play</button>
+                <input type="range" min="0" max="1000" value="0" aria-label="Simulation time">
+                <span class="lab-time"></span>
+              </div>
+            </div>
+            <div class="lab-settings">
+              <label for="pod-modes">POD modes<output for="pod-modes"></output>
+                <input id="pod-modes" type="range" min="1" max="60" step="1" value="9">
+                <span class="range-ends" aria-hidden="true"><span>1</span><span>60</span></span>
+              </label>
+              <div class="lab-actions"><button type="button" data-reset>Reset</button></div>
+              <p class="lab-explain" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
         <video controls muted playsinline preload="none" poster="media/rom-manual.jpg?v=framecrop2" aria-label="Reduced-order modeling">
           <source src="media/rom-manual.mp4?v=framecrop2" type="video/mp4">
           <source src="media/rom-manual.webm?v=framecrop2" type="video/webm">
           <track kind="captions" label="English" srclang="en" src="media/rom-manual-english.vtt?v=2">
         </video>
-        <p class="copy">We compared 60 reduced models of the same tennis ball. We chose the nine-mode model because it ran fastest among those that predicted peak impact force within 5% of the full simulation.</p>
+        <p class="copy">In the POD experiment, each model has six rigid-body coordinates and 1 to 60 deformation modes. We chose the nine-mode model because it ran fastest among those that predicted peak impact force within 5% of the full simulation.</p>
       </div>
     </section>
 
