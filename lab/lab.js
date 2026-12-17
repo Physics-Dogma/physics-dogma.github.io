@@ -56,7 +56,7 @@
       m.vertices=decode(m.vertices);m.shapes=decode(m.shapes);
       m.faces=decode(m.faces,Uint16Array);m.ready=true;
     }
-    const step=(time+.006)/.00025,i0=Math.floor(step),weight=step-i0;
+    const step=(time+.006)/result.dt,i0=Math.floor(step),weight=step-i0;
     const a=result.modes.get(i0),b=result.modes.get(i0+1);
     const modes=a||b?new Float64Array(40):null;
     if (modes) for(let j=0;j<40;j++) modes[j]=(1-weight)*(a?.[j]||0)+weight*(b?.[j]||0);
@@ -82,7 +82,7 @@
     const cy=bottom-r-Math.max(0,z)/1.8*(bottom-2*r-4);
     ctx.globalAlpha=opacity;ctx.beginPath();ctx.ellipse(cx,bottom,r*(1-.42*z),3,0,0,Math.PI*2);
     ctx.fillStyle='rgba(23,53,72,'+(.32-.12*z)+')';ctx.fill();
-    
+
     ball(ctx,cx,cy,r,result,time,bottom);
     ctx.globalAlpha=1;ctx.fillStyle=ink;ctx.fillRect(0,bottom,w,9);
   }

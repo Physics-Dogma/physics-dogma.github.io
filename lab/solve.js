@@ -1,7 +1,7 @@
 // Fixed-basis shell + gas FEM, ported from experiments/tennis_joint_fit/experiment.py.
 // Coordinates are vertical translation and 40 deformation modes. SI internally.
 function makeBounceSolver(data) {
-  const n = 41, dt = .00025, half = dt / 2, c = half * half, g = 9.80665;
+  const n = 41, dt = .0000625, half = dt / 2, c = half * half, g = 9.80665;
   const vec = (size = n) => new Float64Array(size);
   function unpack(key, Type = Float32Array) {
     return new Type(Uint8Array.from(atob(data[key]), s => s.charCodeAt(0)).buffer);
@@ -138,8 +138,9 @@ function makeBounceSolver(data) {
     }
     // Output every 2 ms starting at impact. The first row is height and
     // the other rows are sensitivities to log(E), log(rho), log(beta).
-    const [heights,...jacobian]=curves.map(row=>row.slice(roundSteps(0)).filter((_,i)=>i%8===0));
+    const stride=Math.round(.002/dt);
+    const [heights,...jacobian]=curves.map(row=>row.slice(roundSteps(0)).filter((_,i)=>i%stride===0));
     if (!Number.isFinite(Math.max(...heights))) throw Error('Non-finite result');
-    return {modes,heights,jacobian};
+    return {dt,modes,heights,jacobian};
   };
 }
