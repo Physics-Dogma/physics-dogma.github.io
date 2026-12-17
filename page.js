@@ -1,5 +1,23 @@
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const demos = [...document.querySelectorAll('.golf-demo, .core video, .chapter video')];
+const intro = document.querySelector('.golf-demo');
+const touchScreen = matchMedia('(hover: none), (pointer: coarse)');
+
+// Leave the native player available for reduced motion and blocked autoplay.
+function configureIntroControls() {
+  intro.controls = motion.matches || !touchScreen.matches;
+  intro.tabIndex = 0;
+}
+intro.addEventListener('click', event => {
+  if (intro.controls) return;
+  event.preventDefault();
+  intro.controls = true;
+});
+intro.addEventListener('focus', () => {
+  if (intro.matches(':focus-visible')) intro.controls = true;
+});
+touchScreen.addEventListener('change', configureIntroControls);
+
 const visible = new Set();
 const resume = new Set();
 const menu = document.querySelector('.sections');
@@ -52,7 +70,8 @@ document.addEventListener('visibilitychange', () => {
 
 function configurePlayback() {
   for (const video of demos) {
-    video.controls = motion.matches || !video.closest('.core');
+    if (video === intro) configureIntroControls();
+    else video.controls = motion.matches || !video.closest('.core');
     if (motion.matches) video.pause();
     else playDemo(video);
   }
